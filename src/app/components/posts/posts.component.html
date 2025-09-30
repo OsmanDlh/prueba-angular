@@ -17,11 +17,15 @@
         <div class="post-header">
           <h4>{{ post.title }}</h4>
           <span class="user-id">Usuario: {{ post.userId }}</span>
+          <span class="user-id">ID: {{ post.id }}</span>
         </div>
         <div class="post-body">
           <p>{{ post.body | slice:0:100 }}{{ post.body.length > 100 ? '...' : '' }}</p>
         </div>
         <div class="post-actions">
+          <button class="btn btn-view" (click)="viewPostDetails(post.id!)" [disabled]="loading">
+            Ver detalles
+          </button>
           <button class="btn btn-edit" (click)="selectPost(post)" [disabled]="loading">
             {{ selectedPost?.id === post.id ? 'Editando...' : 'Editar' }}
           </button>
@@ -101,4 +105,13 @@
       </div>
     </form>
   </div>
+
+  <!-- Modal para mostrar detalles del post -->
+  <app-post-modal
+    [isOpen]="isModalOpen"
+    [post]="modalPost"
+    [loading]="modalLoading"
+    [error]="modalError"
+    (closeModal)="closeModal()"
+  ></app-post-modal>
 </div>

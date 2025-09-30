@@ -13,7 +13,7 @@ export class PostService {
   constructor(private http: HttpClient) {}
 
   getPosts(): Observable<Post[]> {
-    return this.http.get<Post[]>(this.apiUrl + '?_limit=20');
+    return this.http.get<Post[]>(this.apiUrl + '?_limit=2');
   }
 
   getPost(id: number): Observable<Post> {

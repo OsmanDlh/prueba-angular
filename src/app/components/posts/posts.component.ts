@@ -3,11 +3,12 @@ import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angula
 import { CommonModule } from '@angular/common';
 import { Post } from '../../models/post';
 import { PostService } from '../../services/post.service';
+import { PostModalComponent } from '../post-modal/post-modal.component';
 
 @Component({
   selector: 'app-posts',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, PostModalComponent],
   templateUrl: './posts.component.html',
   styleUrls: ['./posts.scss']
 })
@@ -17,6 +18,12 @@ export class PostsComponent implements OnInit {
   selectedPost: Post | null = null;
   loading = false;
   error: string | null = null;
+  
+  // Modal properties
+  isModalOpen = false;
+  modalPost: Post | null = null;
+  modalLoading = false;
+  modalError: string | null = null;
 
   constructor(private postService: PostService, private fb: FormBuilder) {}
 
@@ -108,6 +115,32 @@ export class PostsComponent implements OnInit {
       title: '',
       body: ''
     });
+  }
+
+  viewPostDetails(id: number): void {
+    this.modalLoading = true;
+    this.modalError = null;
+    this.modalPost = null;
+    this.isModalOpen = true;
+
+    this.postService.getPost(id).subscribe({
+      next: (post) => {
+        this.modalPost = post;
+        this.modalLoading = false;
+      },
+      error: (error) => {
+        this.modalError = 'Error al cargar los detalles de la publicación';
+        this.modalLoading = false;
+        console.error('Error loading post details:', error);
+      }
+    });
+  }
+
+  closeModal(): void {
+    this.isModalOpen = false;
+    this.modalPost = null;
+    this.modalError = null;
+    this.modalLoading = false;
   }
 
   private markFormGroupTouched(): void {
