@@ -1,0 +1,104 @@
+<div class="posts-container">
+  <h2>Gestión de Publicaciones</h2>
+  
+  <!-- Mensajes de estado -->
+  <div *ngIf="loading" class="loading">Cargando...</div>
+  <div *ngIf="error" class="error">{{ error }}</div>
+
+  <!-- Lista de publicaciones -->
+  <div class="posts-section">
+    <h3>Lista de Publicaciones</h3>
+    <div *ngIf="posts.length === 0 && !loading" class="no-posts">
+      No hay publicaciones disponibles.
+    </div>
+    
+    <div class="posts-grid" *ngIf="posts.length > 0">
+      <div class="post-card" *ngFor="let post of posts" [class.selected]="selectedPost?.id === post.id">
+        <div class="post-header">
+          <h4>{{ post.title }}</h4>
+          <span class="user-id">Usuario: {{ post.userId }}</span>
+        </div>
+        <div class="post-body">
+          <p>{{ post.body | slice:0:100 }}{{ post.body.length > 100 ? '...' : '' }}</p>
+        </div>
+        <div class="post-actions">
+          <button class="btn btn-edit" (click)="selectPost(post)" [disabled]="loading">
+            {{ selectedPost?.id === post.id ? 'Editando...' : 'Editar' }}
+          </button>
+          <button class="btn btn-delete" (click)="delete(post.id!)" [disabled]="loading">
+            Eliminar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Formulario -->
+  <div class="form-section">
+    <h3>{{ selectedPost ? 'Editar Publicación' : 'Nueva Publicación' }}</h3>
+    
+    <form [formGroup]="form" (ngSubmit)="save()" class="post-form">
+      <div class="form-group">
+        <label for="userId">ID de Usuario:</label>
+        <input 
+          id="userId"
+          formControlName="userId" 
+          placeholder="ID de Usuario" 
+          type="number"
+          class="form-control"
+          [class.error]="getFieldError('userId')"
+        />
+        <div class="error-message" *ngIf="getFieldError('userId')">
+          {{ getFieldError('userId') }}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="title">Título:</label>
+        <input 
+          id="title"
+          formControlName="title" 
+          placeholder="Título de la publicación"
+          class="form-control"
+          [class.error]="getFieldError('title')"
+        />
+        <div class="error-message" *ngIf="getFieldError('title')">
+          {{ getFieldError('title') }}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="body">Contenido:</label>
+        <textarea 
+          id="body"
+          formControlName="body" 
+          placeholder="Contenido de la publicación"
+          rows="4"
+          class="form-control"
+          [class.error]="getFieldError('body')"
+        ></textarea>
+        <div class="error-message" *ngIf="getFieldError('body')">
+          {{ getFieldError('body') }}
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button 
+          type="submit" 
+          class="btn btn-primary"
+          [disabled]="loading || form.invalid"
+        >
+          {{ loading ? 'Guardando...' : (selectedPost ? 'Actualizar' : 'Crear') }}
+        </button>
+        <button 
+          type="button" 
+          class="btn btn-secondary" 
+          (click)="cancel()"
+          [disabled]="loading"
+        >
+          Cancelar
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
